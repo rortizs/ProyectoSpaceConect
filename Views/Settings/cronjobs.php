@@ -67,7 +67,8 @@ $currentTimestamp = time();
 if ($lastServiceCallTimestamp == 0 || ($currentTimestamp - $lastServiceCallTimestamp) > 300) {
     echo '<div class="alert alert-warning alert-dismissible fade show" role="alert">
                 <strong>¡Alerta!</strong> Detectamos que la tarea principal no esta siendo ejecutada. Favor agregar la siguiente tarea programada (CronJob) al panel de control:<br><br>
-                * * * * * wget -q -O - https://tudominio.com/cronjob/run >/dev/null 2>&1
+                * * * * * wget -q -O - --header="X-Cron-Token: SU_TOKEN" https://tudominio.com/cronjob/run >/dev/null 2>&1<br>
+                El token se configura con <code>CRON_TOKEN</code> en Config/Config.php o con la variable de entorno <code>SPACECONECT_CRON_TOKEN</code> (mínimo 32 caracteres).
                 <button type="button" class="close" data-dismiss="alert" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>

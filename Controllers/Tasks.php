@@ -1,9 +1,12 @@
 <?php
 
+require_once __DIR__ . '/../Libraries/Core/CronAuth.php';
+
 class Tasks extends Controllers
 {
   public function __construct()
   {
+    CronAuth::enforce();
     parent::__construct();
   }
   public function invoice_receipts()
