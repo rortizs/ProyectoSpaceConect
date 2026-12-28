@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/10.5/phpunit.xsd"
+         bootstrap="Security/bootstrap.php"
+         colors="false"
+         cacheResult="false"
+         backupGlobals="false">
+    <testsuites>
+        <testsuite name="Security">
+            <directory suffix="Test.php">Security</directory>
+        </testsuite>
+    </testsuites>
+</phpunit>

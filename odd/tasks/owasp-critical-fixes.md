@@ -1,0 +1,28 @@
+# OWASP critical fixes (F1–F5)
+
+Fix the five Critical findings of the 2026-12-28 OWASP static review, each with a test,
+on branch `fix/owasp-critical` in worktree `../ProyectoSpaceConect-owasp`, without changing behavior for legitimate users.
+
+## Specs
+
+- S1 (F1, A03): `LoginModel::validation`, `validation_email` and `user_information` must not interpolate request data into SQL. They use bound parameters, so `admin' #` / `admin' -- ` cannot bypass the password check. Valid credentials still log in exactly as before.
+- S2 (F2, A01): `POST /permissions/assign_permissions` must reject an anonymous request (HTTP 401, JSON `{"status":false,...}`), and a logged-in user without the "Asignar permisos" right (module `USERS`, flag `a`, the same flag that shows the button in `Profiles`) must get HTTP 403. In both cases no permission row is removed or written. An authorized user keeps the current behavior.
+- S3 (F3, A01): `GET /cronjob/run` and every `/tasks/*` action must reject callers without a valid cron token (HTTP 403, and no task runs). The token is configured with the `CRON_TOKEN` constant or the `SPACECONECT_CRON_TOKEN` env var (at least 32 chars). It is sent in the `X-Cron-Token` header or as `?token=`. CLI execution stays allowed. Internal cron calls (`Libraries/MikroTik/CronjobMethods.php`) send the header. If no token is configured, access is denied (fail closed).
+- S4 (F4, A04/A08): `POST /archivos/upload` accepts only `tabla` in {`ap_clientes`,`ap_emisor`,`ap_receptor`}, an `object_id` of 1–64 chars `[A-Za-z0-9_-]`, and a file whose extension is on an allowlist (no `.php`/`.phtml`/`.phar`/`.htaccess`/`.html`/`.svg`/`.js`…). The stored filename is sanitized (no path separators, no `..`). Rejected uploads create no directory, write no file and insert no row. Directories are created `0755`. `Uploads/.htaccess` blocks script execution under Apache.
+- S5 (F5, A02): secrets cannot be rotated from code. Document a rotation and cleanup runbook. Config loading is not changed, so the running app is unaffected.
+
+## Tasks
+
+- T1 S1 inline — login SQLi
+- T2 S2 inline — permissions auth
+- T3 S3 inline — cron/tasks token
+- T4 S4 inline — upload hardening
+- T5 S5 inline — secrets runbook (docs only)
+- T6 S1–S5 gentle-ai-verify — independent verification (security, Risk item 2)
+
+## Log
+
+- L1 (user, verbatim): "arranca con las correcciones criticas ya con su test en un worktree por favor importante sin afectar la app"
+- L2 (user, verbatim, mid-turn): "incluso estoy pensando la idea de refactorizar y trasladar a laravel 13 con PHP"
+- L3 Decision: work in worktree `/home/richard/workspace/ProyectoSpaceConect-owasp`, branch `fix/owasp-critical` from `master@c2268df`. `vendor/` is a symlink to the main checkout. The main checkout's uncommitted WIP is untouched. RDD is off.
+- L4 Decision: new isolated suite `tests/Security` (`tests/phpunit-security.xml`) with no DB. Wiring tests run controllers in a child PHP process with stubbed framework functions. The untracked `tests/phpunit-pure.xml` WIP in the main checkout is not touched.

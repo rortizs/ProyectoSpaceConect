@@ -119,6 +119,19 @@ class Mysql extends Conexion
     return $return;
   }
 
+  /**
+   * Like select(), but binds $params to the "?" placeholders of $query.
+   * Use it for every query that carries request data.
+   */
+  public function select_prepared(string $query, array $params = [])
+  {
+    $this->queries = $query;
+    $this->values = $params;
+    $result = $this->conexion->prepare($this->queries);
+    $result->execute($this->values);
+    return $result->fetch(PDO::FETCH_ASSOC);
+  }
+
   public function run_simple_query($query)
   {
     $this->queries = $query;

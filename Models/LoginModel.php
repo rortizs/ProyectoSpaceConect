@@ -7,8 +7,8 @@
     public function validation(string $username, string $password){
 			$this->strUsername = $username;
 			$this->strPassword = $password;
-			$sql = "SELECT id,state FROM users WHERE username = '$this->strUsername' AND password = '$this->strPassword' AND state != 0";
-			$request = $this->select($sql);
+			$sql = "SELECT id,state FROM users WHERE username = ? AND password = ? AND state != 0";
+			$request = $this->select_prepared($sql, [$this->strUsername, $this->strPassword]);
 			return $request;
 		}
 		public function login_session(int $id){
@@ -23,8 +23,8 @@
     }
     public function validation_email(string $email){
     	$this->strEmail = $email;
-      $sql = "SELECT id,names,surnames FROM users WHERE email = '$this->strEmail' AND state = 1";
-    	$request = $this->select($sql);
+      $sql = "SELECT id,names,surnames FROM users WHERE email = ? AND state = 1";
+    	$request = $this->select_prepared($sql, [$this->strEmail]);
     	return $request;
     }
     public function update_token(int $id, string $token){
@@ -44,8 +44,8 @@
     public function user_information(string $email, string $token){
       $this->strEmail = $email;
       $this->strToken = $token;
-    	$sql = "SELECT id,names,surnames FROM users WHERE email = '$this->strEmail' AND token = '$this->strToken' AND state = 1 ";
-    	$request = $this->select($sql);
+    	$sql = "SELECT id,names,surnames FROM users WHERE email = ? AND token = ? AND state = 1";
+    	$request = $this->select_prepared($sql, [$this->strEmail, $this->strToken]);
     	return $request;
     }
     public function update_password(int $id, string $password){
