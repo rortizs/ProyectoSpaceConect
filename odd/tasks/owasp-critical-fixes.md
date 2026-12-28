@@ -13,11 +13,11 @@ on branch `fix/owasp-critical` in worktree `../ProyectoSpaceConect-owasp`, witho
 
 ## Tasks
 
-- T1 S1 inline — login SQLi
-- T2 S2 inline — permissions auth
-- T3 S3 inline — cron/tasks token
-- T4 S4 inline — upload hardening
-- T5 S5 inline — secrets runbook (docs only)
+- T1 S1 inline — login SQLi — done, commit aaa88a0 (10 tests)
+- T2 S2 worker — permissions auth — done, commit abbf52e (3 tests)
+- T3 S3 worker — cron/tasks token — done, commit 8cfb090 (38 tests)
+- T4 S4 worker — upload hardening — done, commit ade9c4a (40 tests)
+- T5 S5 inline — secrets runbook (docs only) — done, commit 9cb14e9
 - T6 S1–S5 gentle-ai-verify — independent verification (security, Risk item 2)
 
 ## Log
@@ -26,3 +26,5 @@ on branch `fix/owasp-critical` in worktree `../ProyectoSpaceConect-owasp`, witho
 - L2 (user, verbatim, mid-turn): "incluso estoy pensando la idea de refactorizar y trasladar a laravel 13 con PHP"
 - L3 Decision: work in worktree `/home/richard/workspace/ProyectoSpaceConect-owasp`, branch `fix/owasp-critical` from `master@c2268df`. `vendor/` is a symlink to the main checkout. The main checkout's uncommitted WIP is untouched. RDD is off.
 - L4 Decision: new isolated suite `tests/Security` (`tests/phpunit-security.xml`) with no DB. Wiring tests run controllers in a child PHP process with stubbed framework functions. The untracked `tests/phpunit-pure.xml` WIP in the main checkout is not touched.
+- L5 Evidence: RED observed for every unit before its fix. The full `tests/phpunit-security.xml` suite passes: 91 tests, 555 assertions. T2–T4 were delegated to parallel workers (context backstop) with disjoint surfaces.
+- L6 Slice: the branch is about 1.4k added lines vs master, most of them tests and fixtures. Production code is about 230 lines across 5 fix commits, one per finding.
