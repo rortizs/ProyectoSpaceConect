@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/../Libraries/Core/UploadPolicy.php';
+
 class Archivos extends Controllers {
 
   public function __construct() {
@@ -28,25 +30,32 @@ class Archivos extends Controllers {
         ]);
     } 
 
-    $file_tmp = $_FILES['archivo']['tmp_name'];
-    $tabla = $_POST['tabla'];
-    $object_id = $_POST['object_id'];
-    $name = $_FILES['archivo']['name'];
-    $tipo = $_FILES['archivo']['type'];
-    $ruta = "Uploads/{$tabla}/{$object_id}";
+    $file = $_FILES['archivo'];
+    if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+        return $this->json([
+            "success" => false,
+            "message" => "No se pudo subir el archivo"
+        ]);
+    }
+
+    // Validar tabla, identificador y archivo antes de tocar la BD o el disco
+    $tabla = (string) ($_POST['tabla'] ?? '');
+    $object_id = (string) ($_POST['object_id'] ?? '');
+    $check = UploadPolicy::validate($tabla, $object_id, (string) ($file['name'] ?? ''));
+    if (!$check['ok']) {
+        return $this->json([
+            "success" => false,
+            "message" => $check['message']
+        ]);
+    }
+
+    $file_tmp = $file['tmp_name'];
+    $name = $check['name'];
+    $tipo = $file['type'] ?? '';
+    $ruta = $check['dir'];
 
     // Validar si el archivo ya existe
     $existsFile = $this->model->exists($tabla, $object_id, $name);
-
-    // Obtener la ruta real del directorio
-    $fullPath = $this->getPath($ruta);
-
-    // Verificar si la carpeta ya existe antes de crearla
-    if (!is_dir($fullPath)) {
-        mkdir($fullPath, 0777, true);
-    }
-
-    $ruta .= "/{$name}";
 
     if ($existsFile) {
         return $this->json([
@@ -55,9 +64,19 @@ class Archivos extends Controllers {
         ]);
     }
 
+    // Obtener la ruta real del directorio
+    $fullPath = $this->getPath($ruta);
+
+    // Verificar si la carpeta ya existe antes de crearla
+    if (!is_dir($fullPath)) {
+        mkdir($fullPath, 0755, true);
+    }
+
+    $ruta .= "/{$name}";
+
     $payload = [
         "nombre" => $name,
-        "size" => $_FILES['archivo']['size'],
+        "size" => $file['size'],
         "tipo" => $tipo,
         "ruta" => $ruta,
         "tabla" => $tabla,
@@ -75,10 +94,10 @@ class Archivos extends Controllers {
             ]);
         }
     } catch (\Throwable $th) {
+        error_log("Archivos::upload: " . $th->getMessage());
         $this->json([
             "success" => false, 
-            "message" => "No se pudo subir el archivo",
-            "err" => $th->getMessage()
+            "message" => "No se pudo subir el archivo"
         ]);
     }
 }
