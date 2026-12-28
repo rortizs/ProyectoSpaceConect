@@ -9,13 +9,14 @@ final class UploadPolicy
     public const ALLOWED_TABLES = ['ap_clientes', 'ap_emisor', 'ap_receptor'];
 
     public const ALLOWED_EXTENSIONS = [
-        'jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp',
+        'jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'tif', 'tiff', 'heic',
         'pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx',
         'odt', 'ods', 'odp', 'csv', 'txt',
         'zip', 'rar', '7z', 'kml', 'kmz', 'mp4', 'mov',
     ];
 
-    private const MAX_NAME_BYTES = 200;
+    /** archivos.nombre is varchar(100) (sql/base_de_datos.sql). */
+    private const MAX_NAME_CHARS = 100;
 
     /** Extensions that a web server may execute; rejected anywhere after the first name segment. */
     private const SCRIPT_EXTENSION_PATTERN = '/^(php\d*|phtml|phar|pht|phps|cgi|pl|py|sh|htaccess)$/i';
@@ -34,7 +35,7 @@ final class UploadPolicy
     /** Returns a safe base name, or null when the name cannot be made safe. */
     public static function sanitizeFileName(string $name): ?string
     {
-        if (strlen($name) > self::MAX_NAME_BYTES * 4) {
+        if (strlen($name) > self::MAX_NAME_CHARS * 8) {
             return null;
         }
         $name = basename(str_replace('\\', '/', $name));
@@ -42,14 +43,16 @@ final class UploadPolicy
         if ($name === null) { // invalid UTF-8
             return null;
         }
-        $name = preg_replace('/[^\p{L}\p{N}._ -]/u', '_', $name);
+        // Quotes, backslashes, ";" and "#" never survive (the name reaches interpolated SQL).
+        $name = preg_replace('/[^\p{L}\p{N}._ ()&,+-]/u', '_', $name);
         if ($name === null) {
             return null;
         }
+        $name = preg_replace('/\.{2,}/', '.', $name);
         $name = ltrim(trim($name), '.');
         $name = trim($name);
 
-        if ($name === '' || $name === '.' || $name === '..' || strlen($name) > self::MAX_NAME_BYTES) {
+        if ($name === '' || $name === '.' || $name === '..' || mb_strlen($name, 'UTF-8') > self::MAX_NAME_CHARS) {
             return null;
         }
         return $name;

@@ -26,8 +26,13 @@ final class CronAuth
 
     public static function providedToken(array $server, array $get): ?string
     {
-        $token = $server['HTTP_X_CRON_TOKEN'] ?? ($get['token'] ?? null);
-        return is_string($token) ? $token : null;
+        // A present but empty header counts as missing, so it does not shadow ?token=.
+        $header = $server['HTTP_X_CRON_TOKEN'] ?? null;
+        if (is_string($header) && $header !== '') {
+            return $header;
+        }
+        $token = $get['token'] ?? null;
+        return is_string($token) && $token !== '' ? $token : null;
     }
 
     public static function isAuthorized(string $sapi, ?string $provided, ?string $configured): bool

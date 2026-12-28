@@ -18,7 +18,7 @@ on branch `fix/owasp-critical` in worktree `../ProyectoSpaceConect-owasp`, witho
 - T3 S3 worker — cron/tasks token — done, commit 8cfb090 (38 tests)
 - T4 S4 worker — upload hardening — done, commit ade9c4a (40 tests)
 - T5 S5 inline — secrets runbook (docs only) — done, commit 9cb14e9
-- T6 S1–S5 gentle-ai-verify — independent verification (security, Risk item 2)
+- T6 S1–S5 gentle-ai-verify — independent verification (security, Risk item 2) — done, no blockers; advisories fixed
 
 ## Log
 
@@ -28,3 +28,4 @@ on branch `fix/owasp-critical` in worktree `../ProyectoSpaceConect-owasp`, witho
 - L4 Decision: new isolated suite `tests/Security` (`tests/phpunit-security.xml`) with no DB. Wiring tests run controllers in a child PHP process with stubbed framework functions. The untracked `tests/phpunit-pure.xml` WIP in the main checkout is not touched.
 - L5 Evidence: RED observed for every unit before its fix. The full `tests/phpunit-security.xml` suite passes: 91 tests, 555 assertions. T2–T4 were delegated to parallel workers (context backstop) with disjoint surfaces.
 - L6 Slice: the branch is about 1.4k added lines vs master, most of them tests and fixtures. Production code is about 230 lines across 5 fix commits, one per finding.
+- L7 Verify (gentle-ai-verify): S1 PASS, S2 PASS, S3 PASS-with-notes, S4 PASS-with-notes, S5 PASS; no blockers. Fixed the advisories: upload name limit 100 chars (matches archivos.nombre varchar(100)), keep `()&,+` in names, collapse `..`, allow tif/tiff/heic, an empty X-Cron-Token header no longer shadows ?token=, and the runbook nginx rule now covers pht/php5. Suite: 108 tests OK.

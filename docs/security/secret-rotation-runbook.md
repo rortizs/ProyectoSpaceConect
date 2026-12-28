@@ -38,7 +38,7 @@ These files must not be reachable over HTTP. Delete them from the deployed webro
 location ~ ^/(installer|migrate_database|rollback_changes|debug_content_filter)\.php$ { deny all; }
 location ~ ^/(deploy|tests|docs|sql|router|Assets/backups)/ { deny all; }
 location ~ \.(md|log|txt|sql|zip|yaml)$ { deny all; }
-location ~ ^/Uploads/.*\.(php|phtml|phar)$ { deny all; }
+location ~* ^/Uploads/.*\.(php[0-9]?|phtml|phar|pht|phps|cgi|pl|py|sh)$ { deny all; }
 ```
 
 ## 4. Clean the repository (after rotating)
