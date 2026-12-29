@@ -67,6 +67,8 @@ const MUNI = 21;
 /* DELIMITADORES */
 const SPD = ".";
 const SPM = ",";
+/* CRON: token para /cronjob/run y /tasks/* (también vía env SPACECONECT_CRON_TOKEN) */
+// const CRON_TOKEN = '...'; // mínimo 32 caracteres, p.ej. bin2hex(random_bytes(32))
 /* USUARIOS */
 const ADMINISTRATOR = 1;
 const TECHNICAL = 2;

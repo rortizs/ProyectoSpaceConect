@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/../Core/CronAuth.php';
+
 // Notificación de deuda, mismo dia de pago(API-WhatsApp)
 function send_soon_due_invoices($t)
 {
@@ -8,6 +10,7 @@ function send_soon_due_invoices($t)
 
     // Hacer la solicitud a la URL usando cURL
     $ch = curl_init($url);
+    curl_setopt($ch, CURLOPT_HTTPHEADER, CronAuth::requestHeaders());
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false); // Si hay problemas con SSL
     $response = curl_exec($ch);
@@ -37,6 +40,7 @@ function send_expired_invoices($t)
 
     // Hacer la solicitud a la URL usando cURL
     $ch = curl_init($url);
+    curl_setopt($ch, CURLOPT_HTTPHEADER, CronAuth::requestHeaders());
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false); // Si hay problemas con SSL
     $response = curl_exec($ch);
@@ -66,6 +70,7 @@ function cut_service_expired_invoices($t)
 
     // Inicializar cURL
     $ch = curl_init($url);
+    curl_setopt($ch, CURLOPT_HTTPHEADER, CronAuth::requestHeaders());
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false); // Desactivar verificación SSL si es necesario
     $response = curl_exec($ch);
@@ -95,6 +100,7 @@ function reg_customer_traffic($t)
     $url = BASE_URL . "/tasks/invoice_send_email";
 
     $ch = curl_init($url);
+    curl_setopt($ch, CURLOPT_HTTPHEADER, CronAuth::requestHeaders());
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false); // Opción para evitar problemas con SSL
     $response = curl_exec($ch);

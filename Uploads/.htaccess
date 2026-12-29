@@ -1,0 +1,30 @@
+# Defense in depth for Apache 2.4 only. nginx ignores .htaccess, so the
+# equivalent rule (no PHP/CGI execution under /Uploads) must also exist in the
+# nginx server block. The real protection is the allowlist in UploadPolicy.
+
+Options -ExecCGI -Indexes
+
+# Never serve or execute scripts stored here.
+<FilesMatch "(?i)\.(php[0-9]?|phtml|phar|pht|phps|cgi|pl|py|sh)$">
+    Require all denied
+</FilesMatch>
+<FilesMatch "^\.ht">
+    Require all denied
+</FilesMatch>
+
+# Turn the PHP engine off if PHP runs as an Apache module.
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php8.c>
+    php_flag engine off
+</IfModule>
+
+# Do not let the handler map script extensions.
+<IfModule mod_mime.c>
+    RemoveHandler .php .phtml .phar .pht
+    RemoveType .php .phtml .phar .pht
+</IfModule>

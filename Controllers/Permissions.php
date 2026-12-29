@@ -2,6 +2,20 @@
 	class Permissions extends Controllers{
 		public function __construct(){
 			parent::__construct();
+			session_start();
+			if(empty($_SESSION['login'])){
+				http_response_code(401);
+				header('Content-Type: application/json; charset=utf-8');
+				echo json_encode(array('status' => false, 'msg' => 'Sesión expirada, inicie sesión nuevamente.'),JSON_UNESCAPED_UNICODE);
+				die();
+			}
+			consent_permission(USERS);
+			if(empty($_SESSION['permits_module']['a'])){
+				http_response_code(403);
+				header('Content-Type: application/json; charset=utf-8');
+				echo json_encode(array('status' => false, 'msg' => 'No tiene permiso para asignar permisos.'),JSON_UNESCAPED_UNICODE);
+				die();
+			}
 		}
         public function assign_permissions(){
             if($_POST){

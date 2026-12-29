@@ -1,9 +1,12 @@
 <?php
 
+require_once __DIR__ . '/../Libraries/Core/CronAuth.php';
+
 class Cronjob extends Controllers
 {
     public function __construct()
     {
+        CronAuth::enforce();
         parent::__construct();
     }
     public function run()
