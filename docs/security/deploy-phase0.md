@@ -28,6 +28,14 @@ Producción **no es un checkout de git** y está atrasada respecto de `master`: 
 
 Los logs de PHP-FPM y nginx no mostraron errores.
 
+## nginx (aplicado el mismo día)
+
+- `deploy/security/nginx-security.conf` quedó instalado como `/etc/nginx/snippets/spaceconect-security.conf`, con `include` al principio del bloque `server`.
+- Backup del sitio: `/root/spaceconect-backups/spaceconnect.conf.bak-20261229-045040`.
+- `deploy/security/smoke.sh https://digilab.digicom.com.gt` da 13/13 PASS, y los 13 assets del login responden 200.
+- `/Assets/backups/` ahora da 403, así que el botón de descarga de backups en Empresa deja de andar. Es a propósito: esos dumps eran públicos.
+- Rollback: `cp /root/spaceconect-backups/spaceconnect.conf.bak-20261229-045040 /etc/nginx/sites-enabled/spaceconnect.conf && nginx -t && systemctl reload nginx`
+
 ## Lo que tenés que probar vos (con tu usuario)
 
 1. Entrar con un usuario y contraseña reales, y que el "recordarme" siga funcionando.
@@ -56,8 +64,9 @@ El orden y las advertencias están en `secret-rotation-runbook.md` §2. En este 
 
 1. **MySQL del app.** Corré `ALTER USER '<usuario>'@'localhost' IDENTIFIED BY '<nueva>';` en el MySQL/MariaDB que use el app, y editá `DB_PASSWORD` en `/var/www/html/spaceconnect/Config/Config.php`. Después verificá que `/login` siga cargando.
 2. **Routers MikroTik.** Cambiá la contraseña del usuario API en cada router y actualizala en la app: Red → Routers.
-3. **No rotes `SECRET_KEY`/`SECRET_IV`.** Cifran las contraseñas de los usuarios; eso va con la migración a `password_hash` (F10).
-4. **Archivos con secretos en `/var/www/html`** (fuera del vhost, no se sirven por HTTP pero están en disco): `opencode.json`, `cookies_new.txt`, `migrate_database.php`, `router/`, `reports/`, `tests/`, `openspec/`, `tmp/`. Movelos fuera de `/var/www`.
+3. **Credenciales en `fastcgi_param` del sitio nginx** (`/etc/nginx/sites-enabled/spaceconnect.conf`): usuario y contraseña de la API MikroTik y la clave de cifrado. Rotá la contraseña de la API en los routers y pasá esos valores a un archivo de pool de PHP-FPM con `chmod 600`, fuera de nginx.
+4. **No rotes `SECRET_KEY`/`SECRET_IV`.** Cifran las contraseñas de los usuarios; eso va con la migración a `password_hash` (F10).
+5. **Archivos con secretos en `/var/www/html`** (fuera del vhost, no se sirven por HTTP pero están en disco): `opencode.json`, `cookies_new.txt`, `migrate_database.php`, `router/`, `reports/`, `tests/`, `openspec/`, `tmp/`. Movelos fuera de `/var/www`.
 
 ## Rollback
 
