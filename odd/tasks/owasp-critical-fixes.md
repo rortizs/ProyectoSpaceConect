@@ -29,3 +29,10 @@ on branch `fix/owasp-critical` in worktree `../ProyectoSpaceConect-owasp`, witho
 - L5 Evidence: RED observed for every unit before its fix. The full `tests/phpunit-security.xml` suite passes: 91 tests, 555 assertions. T2–T4 were delegated to parallel workers (context backstop) with disjoint surfaces.
 - L6 Slice: the branch is about 1.4k added lines vs master, most of them tests and fixtures. Production code is about 230 lines across 5 fix commits, one per finding.
 - L7 Verify (gentle-ai-verify): S1 PASS, S2 PASS, S3 PASS-with-notes, S4 PASS-with-notes, S5 PASS; no blockers. Fixed the advisories: upload name limit 100 chars (matches archivos.nombre varchar(100)), keep `()&,+` in names, collapse `..`, allow tif/tiff/heic, an empty X-Cron-Token header no longer shadows ?token=, and the runbook nginx rule now covers pht/php5. Suite: 108 tests OK.
+- L8 (user, verbatim): "ok, enpeza con la fase 0". Access: "usa el skill digicom y el mcp proxmox". No `digicom` skill exists in this session, and the Proxmox MCP is configured only for opencode, so I drove ProxmoxMCP-Plus directly over stdio. It loads its own config; no secret was read.
+- L9 Phase 0 deployed (2026-12-29):
+  - Production is LXC 101 `linode-migrado` (192.168.4.9), `/var/www/html/spaceconnect`, PHP 7.4. It is not a git checkout and lags behind master.
+  - Applied a targeted 11-file patch. The 8 existing files were verified byte-identical to master first.
+  - Snapshot `pre_owasp_phase0`; backup `/root/spaceconect-backups/owasp-phase0-20261229-044805.tgz`. `installer.php` and the public DB backup zip were moved to quarantine. php7.4 lint and php-fpm reload OK.
+  - Public smoke test: installer 404, zip 404, permissions 401, tasks/cronjob 403, SQLi login rejected, login page 200, no PHP errors.
+  - No cron is configured in production, so the token requirement interrupts nothing. Credential rotation is left to the user (guide: docs/security/deploy-phase0.md).
